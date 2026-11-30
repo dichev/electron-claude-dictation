@@ -1,0 +1,15 @@
+/* Claude Code's dictating cursor: a block that rises with the voice and cycles through colors, grey in silence. On an empty
+   element after the field's text, given <mic-button>'s --level */
+.claude-cursor-fx {
+  display: inline-block;
+  width: 0.6em; /* the CLI's ▁ to █, drawn, as those glyphs' width varies with the font each comes from */
+  min-height: 0.125em;
+  height: calc(min(var(--level, 0) * 1.8, 1) * 1em); /* the voice, boosted as the CLI does */
+  vertical-align: text-bottom;
+  background: hsl(var(--claude-cursor-fx-hue) clamp(0%, (var(--level, 0) - 0.15) * 1000%, 70%) 60%); /* grey below the CLI's silence */
+  transition: height 0.15s;
+  animation: claude-cursor-fx-hue 4s linear infinite;
+}
+
+@property --claude-cursor-fx-hue { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes claude-cursor-fx-hue { to { --claude-cursor-fx-hue: 360; } }

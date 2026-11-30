@@ -24,7 +24,7 @@ You'll need Electron 35 or newer, and Claude Code signed in with a claude.ai acc
 
 ## Usage
 
-Turn it on in the main process:
+There are two small steps. First, turn it on in the main process:
 
 ```js
 import { app, ipcMain, session } from 'electron'
@@ -36,33 +36,52 @@ app.whenReady().then(() => {
 })
 ```
 
-Your pages then have `window.claudeDictation`. Send it what the mic hears, and it tells you the text as you speak:
+Then put a mic button next to any text field on your page:
 
-```js
-const id = crypto.randomUUID()
-const stop = claudeDictation.onSaid(said => {
-  if (said.id !== id) return
-  note.value = said.text           // all of it so far, each time
-  if (said.ended) stop()           // the last time, with `said.error` if one ended it
-})
-claudeDictation.begin(id)
-claudeDictation.hear(id, samples)  // an Int16Array of 16 kHz mono samples, as many times as the mic gives them
-claudeDictation.end(id)            // Claude writes the last words, then it ends
+```jsx
+import 'electron-claude-dictation/button'
+
+<textarea id="note"></textarea>
+<mic-button for="note"></mic-button>
 ```
+
+That's it. Click the button and your words show up there as you speak. It works the same in React, where the field's `onChange` fires just like when you type.
 
 ## Options
 
-```js
+```jsx
 new ClaudeDictation({
   keyterms: () => ['Maya'],    // words to spell right, like names
   audio: { language: 'de' },   // the default is 'en'
 })
+
+<mic-button
+  for="note"                   // the id of the field to write into
+  disabled                     // turns dictating off
+/>
+```
+
+You can style the button with plain CSS:
+
+```css
+mic-button { --accent: tomato; }         /* its color while recording */
+mic-button[state=recording] { }          /* state is idle, starting, recording or finishing */
+mic-button[error] { }                    /* the last dictation failed, and the attribute says why */
+```
+
+While recording, the button also sets `--level`: how loud you speak, from 0 to 1, as Claude Code measures it. Want Claude Code's dictating cursor too? Put it after the field's text, with that `--level`:
+
+```jsx
+import 'electron-claude-dictation/cursor-fx.css'
+
+<span class="claude-cursor-fx" style="--level: 0.5"></span>
 ```
 
 ## Good to know
 
 - **Staying signed in.** Claude Code's login expires every few hours. Install [`@anthropic-ai/claude-agent-sdk`](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk) as well and the package renews it for you.
 - **Only your app's pages can dictate.** That means pages on `file:`, a scheme your app serves (like `app:`), or localhost. Other sites can't use your login.
+- **Using a Content-Security-Policy?** Add `blob:` to its `script-src`. The mic is read by a small worklet that loads from a `blob:` URL.
 
 ## License
 

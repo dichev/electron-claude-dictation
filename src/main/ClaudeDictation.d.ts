@@ -13,7 +13,7 @@ export declare const preload: string
 export declare class ClaudeDictation {
   constructor(options?: ClaudeDictationOptions)
   /**
-   * The main process's end of `preload`, in an Electron app, for its pages to dictate. Pages on file:, a scheme
+   * The main process's end of `preload`, in an Electron app, for `<mic-button>` on its pages. Pages on file:, a scheme
    * the app serves with protocol.handle (app:), or localhost can dictate, not a site a window was taken to
    */
   serve(ipcMain: IpcMain): void

@@ -1,4 +1,4 @@
-// Gives the page `window.claudeDictation`, through IPC to ClaudeDictation#serve in the
+// Gives the page `window.claudeDictation`, which <mic-button> dictates over, through IPC to ClaudeDictation#serve in the
 // main process. CommonJS needing only 'electron', as a sandboxed preload must be
 const { contextBridge, ipcRenderer } = require('electron')
 

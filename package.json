@@ -40,12 +40,14 @@
   ],
   "scripts": {
     "test": "vitest run",
+    "example": "electron example/electron.js",
     "publish:patch": "npm whoami && npm test && npm version patch && npm publish && git push --follow-tags"
   },
   "dependencies": {
     "ws": "^8.21.3"
   },
   "devDependencies": {
+    "electron": "^45.5.0",
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

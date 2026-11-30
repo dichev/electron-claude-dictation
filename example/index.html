@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>electron-claude-dictation</title>
+  <link rel="stylesheet" href="../src/renderer/cursor-fx.css">
+  <script type="importmap">{ "imports": { "electron-claude-dictation/button": "../src/renderer/MicButton.js" } }</script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f5f2; --card: #fff; --text: #1f1e1c; --muted: #77746e; --line: #e3e0da; --accent: #c96442;
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1b1a18; --card: #262522; --text: #ecebe8; --muted: #9b978f; --line: #3a3834; }
+    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); }
+    main { width: min(560px, calc(100vw - 32px)); }
+    p { margin: 0 0 16px; color: var(--muted); }
+
+    .composer { display: flex; align-items: flex-end; gap: 8px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 3px #0001; }
+    .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+    textarea { flex: 1; min-height: 96px; padding: 8px; border: 0; outline: 0; resize: none; background: none; color: inherit; font: inherit; }
+    .composer:has(mic-button:not([state=idle])) textarea { caret-color: transparent; } /* no typing while dictating, and words come at the end */
+
+    mic-button { color: var(--muted); }
+    .hint { line-height: 40px; color: var(--muted); font-size: 13px; white-space: nowrap; } /* as tall as the mic, to line up with it */
+    .error { min-height: 20px; margin-top: 8px; color: #c0392b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Speak, and Claude writes it as you say it.</p>
+    <div class="composer">
+      <textarea id="note" autofocus placeholder="Write, or dictate…"></textarea>
+      <span class="hint">hold Space or</span>
+      <mic-button for="note"></mic-button>
+    </div>
+    <div class="error" aria-live="polite"></div>
+  </main>
+
+  <script type="module">
+    import 'electron-claude-dictation/button'
+    import { listeningFx } from './listeningFx.js'
+
+    const button = document.querySelector('mic-button')
+    listeningFx(button) // Claude Code's dictating cursor, after the last word
+    const error = document.querySelector('.error')
+    new MutationObserver(() => { error.textContent = button.getAttribute('error') ?? '' })  // shows why the last dictation failed
+      .observe(button, { attributeFilter: ['error'] })
+  </script>
+</body>
+</html>

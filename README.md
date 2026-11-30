@@ -47,6 +47,8 @@ import 'electron-claude-dictation/button'
 
 That's it. Click the button, or hold Space in the field, and your words show up there as you speak. It works the same in React, where the field's `onChange` fires just like when you type.
 
+Want to see it running? Clone the repo and run `npm run example`.
+
 ## Options
 
 ```jsx
@@ -76,6 +78,8 @@ import 'electron-claude-dictation/cursor-fx.css'
 
 <span class="claude-cursor-fx" style="--level: 0.5"></span>
 ```
+
+[`example/listeningFx.js`](example/listeningFx.js) shows one way to place it.
 
 ## Good to know
 

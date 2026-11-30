@@ -1,0 +1,54 @@
+{
+  "name": "electron-claude-dictation",
+  "version": "1.0.0",
+  "description": "Speech to text in your Electron app, through Claude Code's dictation on its claude.ai login: no API key, no model to download",
+  "keywords": [
+    "electron",
+    "electron-dictation",
+    "electron-speech-to-text",
+    "electron-speech-recognition",
+    "electron-voice",
+    "electron-microphone",
+    "electron-stt",
+    "claude",
+    "claude-code",
+    "claude-agent-sdk",
+    "dictation",
+    "speech-to-text",
+    "speech-recognition",
+    "voice-to-text"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dichev/electron-claude-dictation.git"
+  },
+  "license": "MIT",
+  "author": "dichev <dichev.lab@gmail.com>",
+  "type": "module",
+  "exports": {
+    ".": "./src/main/ClaudeDictation.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./src/main/ClaudeDictation.d.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "publish:patch": "npm whoami && npm test && npm version patch && npm publish && git push --follow-tags"
+  },
+  "dependencies": {
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": ">=0.3"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    }
+  }
+}

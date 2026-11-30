@@ -1,4 +1,5 @@
 import { openMic, loudness } from './mic.js'
+import { holdSpace } from './holdSpace.js'
 
 const after = (before, said) => [before.trimEnd(), said].filter(Boolean).join(' ')
 
@@ -12,6 +13,14 @@ export class MicDictation {
   #current = null // the dictation starting or going on
   #field = null
   #written = null // the field's text as the dictation left it: the app replaced it if it differs, as when it sent the draft
+  #space = holdSpace({
+    onHold: draft => {
+      this.#write(draft) // the space the press typed, taken back
+      this.start()
+    },
+    onRelease: () => this.stop(),
+    disabled: () => !this.#ready(),
+  })
 
   constructor(onChange = () => {}) {
     this.#onChange = onChange
@@ -23,14 +32,18 @@ export class MicDictation {
   get error() { return this.#snapshot.error }
   get level() { return this.#snapshot.level }
 
-  // Writes into a text field, by its events alone. Returns what detaches it, ending a dictation
+  // Writes into a text field, by its events alone, with push to talk on Space. Returns what detaches it, ending a dictation
   // going on, as when the page or component goes away
   attach(field) {
     this.#field = field
     const attached = new AbortController()
     const on = (type, listener) => field.addEventListener(type, listener, { signal: attached.signal })
+    on('keydown', this.#space.keydown)
+    on('keyup', this.#space.keyup)
+    on('blur', this.#space.blur)
     on('beforeinput', e => { if (this.state !== 'idle') e.preventDefault() }) // what is said replaces all after where it began
     return () => {
+      this.#space.cancel()
       attached.abort()
       if (this.#field !== field) return
       this.cancel()

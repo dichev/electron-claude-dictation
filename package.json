@@ -17,6 +17,7 @@
     "speech-to-text",
     "speech-recognition",
     "voice-to-text",
+    "push-to-talk",
     "web-component",
     "react"
   ],

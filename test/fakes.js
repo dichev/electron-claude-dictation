@@ -8,6 +8,7 @@ export const field = value => {
   textarea.addEventListener('input', () => textarea.inputs.push(textarea.value))
   return textarea
 }
+export const space = type => new KeyboardEvent(type, { code: 'Space', bubbles: true, cancelable: true })
 
 // A mic of our own: `speak` hands the page a piece of what it hears
 export const mic = {}

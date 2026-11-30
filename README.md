@@ -45,7 +45,7 @@ import 'electron-claude-dictation/button'
 <mic-button for="note"></mic-button>
 ```
 
-That's it. Click the button and your words show up there as you speak. It works the same in React, where the field's `onChange` fires just like when you type.
+That's it. Click the button, or hold Space in the field, and your words show up there as you speak. It works the same in React, where the field's `onChange` fires just like when you type.
 
 ## Options
 

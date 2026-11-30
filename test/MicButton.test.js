@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { createElement, useState, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/renderer/MicButton.js'
-import { field, mic, mainProcess } from './fakes.js'
+import { field, mic, mainProcess, space } from './fakes.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 afterEach(() => document.body.replaceChildren()) // one field with id "note" at a time
@@ -48,11 +48,14 @@ describe('<mic-button>', () => {
   })
 
   it('does nothing while disabled, and ends a dictation going on', async () => {
-    const { claude, button, inner, recording } = micButton('Hello ')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { claude, textarea, button, inner, recording } = micButton('Hello ')
     await recording()
     button.setAttribute('disabled', '')
     expect(mic.on).toBe(false)
     expect(inner.disabled).toBe(true)
+    textarea.dispatchEvent(space('keydown')) // Space held
+    vi.advanceTimersByTime(300)
     expect(claude.calls.filter(([call]) => call === 'begin')).toHaveLength(1)
 
     button.removeAttribute('disabled')

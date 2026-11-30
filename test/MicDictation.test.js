@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { MicDictation } from '../src/renderer/dictation/MicDictation.js'
-import { field, mic, mainProcess } from './fakes.js'
+import { field, space, mic, mainProcess } from './fakes.js'
 
 // A dictation attached to a field with `text` in it
 function dictating(text = '', onChange) {
@@ -111,5 +111,49 @@ describe('MicDictation', () => {
     expect(dictation.error).toBe('No audio')
     expect(dictation.state).toBe('idle')
     expect(mic.on).toBe(false)
+  })
+})
+
+describe('push to talk', () => {
+  beforeEach(() => vi.useFakeTimers())
+
+  it('takes back the typed space with an input event, then dictates', () => {
+    const { claude, dictation, textarea } = dictating('Hello')
+    textarea.dispatchEvent(space('keydown'))
+    textarea.value = 'Hello ' // as the browser types it, after the keydown
+    vi.advanceTimersByTime(300)
+    expect(textarea.inputs).toEqual(['Hello'])
+    expect(claude.calls.map(([call]) => call)).toEqual(['begin'])
+    dictation.cancel()
+  })
+
+  it('stops when the field loses focus while Space is held, as its release then goes elsewhere', async () => {
+    const { claude, dictation, textarea } = dictating()
+    textarea.dispatchEvent(space('keydown'))
+    vi.advanceTimersByTime(300)
+    await vi.waitFor(() => expect(dictation.state).toBe('recording'))
+    textarea.dispatchEvent(new FocusEvent('blur'))
+    expect(dictation.state).toBe('finishing')
+    expect(claude.calls.at(-1)).toEqual(['end', claude.id()])
+  })
+
+  it('leaves a dictation the button began meanwhile to the button', async () => {
+    const { dictation, textarea } = dictating('Hello')
+    textarea.dispatchEvent(space('keydown'))
+    textarea.value = 'Hello '
+    dictation.start() // clicked
+    vi.advanceTimersByTime(300)
+    textarea.dispatchEvent(space('keyup'))
+    await vi.waitFor(() => expect(dictation.state).toBe('recording'))
+    expect(textarea.inputs).toEqual([])
+    dictation.cancel()
+  })
+
+  it('does not dictate into a field the app disabled', () => {
+    const { claude, textarea } = dictating('Hello ')
+    textarea.disabled = true
+    textarea.dispatchEvent(space('keydown'))
+    vi.advanceTimersByTime(300)
+    expect(claude.calls).toEqual([])
   })
 })
